@@ -9,14 +9,6 @@
       "cover": "images/covers/forest-dash.svg"
     },
     {
-      "title": "Desert Run",
-      "description": "Dodge tumbleweeds and collect sun tokens in a speedy desert run.",
-      "category": "Arcade",
-      "icon": "🏜️",
-      "path": "games/desert-run/",
-      "cover": "images/covers/desert-run.svg"
-    },
-    {
       "title": "Lost in the Woods",
       "description": "Explore a forest maze, find three acorns, and unlock the gate.",
       "category": "Adventure",
