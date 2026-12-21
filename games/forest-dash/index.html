@@ -55,10 +55,18 @@ body.fullscreenFallback{display:block;overflow:hidden;padding:0}
 .panel.pseudoFullscreen .controls{flex:0 0 auto}
 .panel.pseudoFullscreen .shopMenu{border-radius:0}
 </style>
+<style>
+.back-home{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:fit-content;max-width:calc(100vw - 28px);margin:0 auto 14px 0;padding:12px 18px;border:2px solid #ffffff80;border-radius:12px;background:linear-gradient(135deg,#243d61,#17243c);color:#ffffff!important;text-decoration:none!important;font-size:1rem;line-height:1.15;font-weight:900;letter-spacing:.2px;box-shadow:0 5px 18px #0007;transition:transform .16s ease,filter .16s ease,border-color .16s ease;position:relative;z-index:20}
+.back-home span:first-child{font-size:1.35em;line-height:.8}
+.back-home:hover{transform:translateY(-2px);filter:brightness(1.2);border-color:#ffffff}
+.back-home:focus-visible{outline:3px solid #ffffff;outline-offset:3px}
+header .back-home{margin:0}
+@media(max-width:560px){.back-home{padding:11px 15px;font-size:.94rem}}
+</style>
 </head>
 <body>
 <main>
-<header><a href="../../">← THE GAME ZONE</a><span>ARCADE GAME 01</span></header>
+<header><a class="back-home" href="../../"><span aria-hidden="true">←</span><span>Back to The Game Zone</span></a><span>ARCADE GAME 01</span></header>
 <h1>🌲 Forest Dash</h1>
 <p class="subtitle">Run through the forest, jump over logs, and collect glowing fireflies.</p>
 <section class="panel" aria-label="Forest Dash game">
