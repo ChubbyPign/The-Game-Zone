@@ -1,3 +1,11 @@
 {
-  "games": []
+  "games": [
+    {
+      "title": "Forest Dash",
+      "description": "Run through a forest, jump over logs, and collect glowing fireflies.",
+      "category": "Arcade",
+      "icon": "🌲",
+      "path": "games/forest-dash/"
+    }
+  ]
 }
