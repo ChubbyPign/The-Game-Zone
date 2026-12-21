@@ -31,7 +31,7 @@ button:hover{filter:brightness(1.06)}button:focus-visible,a:focus-visible{outlin
 <h1>🌲 Forest Dash</h1>
 <p class="subtitle">Run through the forest, jump over logs, and collect glowing fireflies.</p>
 <section class="panel" aria-label="Forest Dash game">
-<div class="hud"><span>Score: <b id="score">0</b></span><span>Coins: <b id="coins">0</b></span><span>Best: <b id="best">0</b></span></div>
+<div class="hud"><span>Score: <b id="score">0</b></span><span>Run Coins: <b id="coins">0</b></span><span>Total Coins: <b id="wallet">0</b></span><span>Best: <b id="best">0</b></span></div>
 <canvas id="game" width="960" height="420" tabindex="0" aria-label="Game area. Press Space or Arrow Up to jump."></canvas>
 <div class="controls"><span class="hint" id="message">Press Start, then use Space / ↑ to jump.</span><div><button id="jump" type="button">JUMP ↑</button> <button id="start" type="button">START GAME</button></div></div>
 </section>
@@ -40,15 +40,15 @@ button:hover{filter:brightness(1.06)}button:focus-visible,a:focus-visible{outlin
 <script>
 (() => {
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),bestEl=document.getElementById('best'),message=document.getElementById('message'),startBtn=document.getElementById('start');
-let state='ready',score=0,coins=0,best=Number(localStorage.getItem('forestDashBest')||0),speed=6,frame=0,obstacles=[],fireflies=[],clouds=[];
+const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),walletEl=document.getElementById('wallet'),bestEl=document.getElementById('best'),message=document.getElementById('message'),startBtn=document.getElementById('start');
+let state='ready',score=0,coins=0,wallet=Number(localStorage.getItem('forestDashWallet')||0),best=Number(localStorage.getItem('forestDashBest')||0),speed=6,frame=0,obstacles=[],fireflies=[],clouds=[];
 const palettes=[{sky1:'#c5e6d5',sky2:'#f1e8c9',sun:'#fff0b8',tree:'#527e68',tree2:'#789b73',ground:'#77966b',stripe:'#b4c58c',dash:'#587b58'},{sky1:'#e8d9bd',sky2:'#f4e8d4',sun:'#ffe2a0',tree:'#8b7657',tree2:'#b18b62',ground:'#a88a62',stripe:'#d0b58a',dash:'#80694d'},{sky1:'#c9d5e8',sky2:'#e8d9e6',sun:'#f8e6bd',tree:'#687d91',tree2:'#8a91a5',ground:'#7d8d85',stripe:'#b7b7a5',dash:'#65766e'},{sky1:'#c9e2df',sky2:'#e6efdb',sun:'#fff0c2',tree:'#547e78',tree2:'#82a18b',ground:'#779b83',stripe:'#b5cba9',dash:'#5f806c'}];
 const ground=340,player={x:125,y:ground-54,w:42,h:54,vy:0,onGround:true};
-bestEl.textContent=best;
+bestEl.textContent=best;walletEl.textContent=wallet;
 function reset(){score=0;coins=0;speed=6;frame=0;obstacles=[];fireflies=[];player.y=ground-player.h;player.vy=0;player.onGround=true;scoreEl.textContent='0';coinsEl.textContent='0';}
 function jump(){if(state==='ready'){begin();return}if(state!=='playing')return;if(player.onGround){player.vy=-15;player.onGround=false}}
 function begin(){reset();state='playing';startBtn.textContent='RESTART';message.textContent='Nice! Jump over logs and boulders, and collect fireflies.';canvas.focus()}
-function end(){state='over';best=Math.max(best,Math.floor(score));localStorage.setItem('forestDashBest',String(best));bestEl.textContent=best;message.textContent='Run over! You scored '+Math.floor(score)+'. Press Restart to try again.';startBtn.textContent='PLAY AGAIN'}
+function end(){state='over';best=Math.max(best,Math.floor(score));localStorage.setItem('forestDashBest',String(best));bestEl.textContent=best;message.textContent='Run over! You scored '+Math.floor(score)+' and collected '+coins+' coins. Your total is '+wallet+'. Press Restart to try again.';startBtn.textContent='PLAY AGAIN'}
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function drawTree(x,y,s,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y-s*1.8);ctx.lineTo(x-s*.65,y-s*.55);ctx.lineTo(x-s*.3,y-s*.55);ctx.lineTo(x-s*.85,y);ctx.lineTo(x+s*.85,y);ctx.lineTo(x+s*.3,y-s*.55);ctx.lineTo(x+s*.65,y-s*.55);ctx.closePath();ctx.fill();rect(x-4,y,8,25,'#76553b')}
 function draw(){
@@ -79,7 +79,7 @@ for(const c of fireflies)c.x-=speed;
 obstacles=obstacles.filter(o=>o.x+o.w>0);fireflies=fireflies.filter(c=>c.x>-20);
 player.vy+=.72;player.y+=player.vy;if(player.y>=ground-player.h){player.y=ground-player.h;player.vy=0;player.onGround=true}
 for(const o of obstacles){if(player.x+player.w-7>o.x&&player.x+7<o.x+o.w&&player.y+player.h-5>o.y+4){end();break}}
-for(let i=fireflies.length-1;i>=0;i--){const c=fireflies[i];if(Math.abs((player.x+player.w/2)-c.x)<27&&Math.abs((player.y+player.h/2)-c.y)<35){fireflies.splice(i,1);coins++;coinsEl.textContent=coins}}
+for(let i=fireflies.length-1;i>=0;i--){const c=fireflies[i];if(Math.abs((player.x+player.w/2)-c.x)<27&&Math.abs((player.y+player.h/2)-c.y)<35){fireflies.splice(i,1);coins++;wallet++;coinsEl.textContent=coins;walletEl.textContent=wallet;localStorage.setItem('forestDashWallet',String(wallet))}}
 scoreEl.textContent=Math.floor(score);
 }
 draw();requestAnimationFrame(update)
