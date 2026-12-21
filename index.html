@@ -102,7 +102,7 @@
     <main>
       <div class="eyebrow"><span class="eyebrow-dot"></span> Press start</div>
       <h1>Welcome to <span>The Game Zone.</span></h1>
-      <p class="intro">A place for games built to play right in your browser. The library starts empty, and every game we add will have its own spot here.</p>
+      <p class="intro">Play Forest Dash, an endless-runner adventure built to play right in your browser.</p>
 
       <section aria-labelledby="library-title">
         <div class="library-head">
@@ -119,7 +119,7 @@
             <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8 9v6m-3-3h6m4-1h.01M17 13h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </div>
           <h3>Your library is ready</h3>
-          <p>There aren't any games here yet. Once we add the first browser game, it will appear in this space.</p>
+          <p>Forest Dash is temporarily unavailable. Please refresh the page in a moment.</p>
         </div>
         <div class="game-grid hidden" id="game-grid"></div>
         <div class="help">
@@ -142,7 +142,10 @@
 
     function renderGames(games) {
       const query = search.value.trim().toLowerCase();
-      const filtered = games.filter(game =>
+      const forestDashOnly = games.filter(game =>
+        String(game.path || '').includes('forest-dash') || String(game.title || '').trim().toLowerCase() === 'forest dash'
+      );
+      const filtered = forestDashOnly.filter(game =>
         [game.title, game.description, game.category].join(' ').toLowerCase().includes(query)
       );
       count.textContent = games.length + (games.length === 1 ? ' game' : ' games');
@@ -169,7 +172,7 @@
       }
     }
 
-    fetch('./games/catalog.json?v=3')
+    fetch('./games/catalog.json?v=4')
       .then(response => {
         if (!response.ok) throw new Error('Catalog unavailable');
         return response.json();
