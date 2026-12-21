@@ -36,6 +36,9 @@
     .brand { display:flex; align-items:center; gap:12px; color:var(--text); text-decoration:none; font-weight:850; letter-spacing:-.04em; font-size:1.2rem; }
     .brand-mark { display:grid; place-items:center; width:39px; height:39px; border-radius:12px; color:#07111d; background:linear-gradient(135deg,var(--cyan),var(--purple)); box-shadow:0 5px 24px rgba(93,228,232,.18); }
     .brand-mark svg { width:23px; height:23px; }
+    .header-actions { display:flex;align-items:center;gap:18px; }
+    .discussion-link { display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid rgba(93,228,232,.3);border-radius:10px;color:var(--cyan);background:rgba(93,228,232,.08);font-size:.9rem;font-weight:750;text-decoration:none; }
+    .discussion-link:hover { background:rgba(93,228,232,.15);border-color:var(--cyan); }
     .header-note { color:var(--muted); font-size:.9rem; }
     main { padding:66px 0 76px; }
     .eyebrow { display:inline-flex; align-items:center; gap:8px; padding:7px 11px; border:1px solid rgba(93,228,232,.25); border-radius:999px; color:var(--cyan); background:rgba(93,228,232,.07); font-size:.75rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
@@ -73,7 +76,9 @@
     @media (max-width:600px) {
       .shell { width:min(100% - 28px,1120px); }
       header { padding:18px 0; }
-      .header-note { display:none; }
+       .header-note { display:none; }
+      .header-actions { gap:0; }
+      .discussion-link { padding:8px 10px;font-size:.82rem; }
       main { padding:48px 0 55px; }
       .library-head { align-items:start; flex-direction:column; margin-top:44px; }
       .toolbar { width:100%; }
@@ -92,7 +97,7 @@
         </span>
         The Game Zone
       </a>
-      <div class="header-note">Your personal browser-game arcade</div>
+      <div class="header-actions"><a class="discussion-link" href="https://github.com/ChubbyPign/The-Game-Zone/discussions" target="_blank" rel="noopener noreferrer">💬 Discussions</a><div class="header-note">Your personal browser-game arcade</div></div>
     </header>
 
     <main>
