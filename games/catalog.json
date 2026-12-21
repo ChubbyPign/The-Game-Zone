@@ -7,30 +7,6 @@
       "icon": "🌲",
       "path": "games/forest-dash/",
       "cover": "images/covers/forest-dash.svg"
-    },
-    {
-      "title": "Treasure Cave",
-      "description": "Explore winding cave passages, collect four crystals, and find the exit.",
-      "category": "Adventure",
-      "icon": "💎",
-      "path": "games/treasure-cave/",
-      "cover": "images/covers/treasure-cave.svg"
-    },
-    {
-      "title": "Tile Shift",
-      "description": "Slide numbered tiles into order using the empty space.",
-      "category": "Puzzle",
-      "icon": "🔢",
-      "path": "games/tile-shift/",
-      "cover": "images/covers/tile-shift.svg"
-    },
-    {
-      "title": "Memory Match",
-      "description": "Flip cards and find all eight matching pairs.",
-      "category": "Puzzle",
-      "icon": "🧠",
-      "path": "games/memory-match/",
-      "cover": "images/covers/memory-match.svg"
     }
   ]
 }
