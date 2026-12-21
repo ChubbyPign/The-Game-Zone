@@ -31,6 +31,7 @@ button:hover{filter:brightness(1.06)}button:focus-visible,a:focus-visible{outlin
 :fullscreen{background:#101820}
 :fullscreen body{min-height:100vh}
 </style>
+<style>.gameStage{position:relative}.shopMenu{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;border-radius:12px;background:#07130fdb;z-index:5}.shopMenu.hidden{display:none}.menuCard{width:min(700px,100%);max-height:100%;overflow:auto;padding:18px;border:1px solid #b8efb855;border-radius:16px;background:linear-gradient(145deg,#183326,#102019);box-shadow:0 12px 40px #0008;text-align:center}.menuEyebrow{font-size:.7rem;letter-spacing:.16em;color:#b8d9ad;font-weight:900}.menuCard h2{font-size:clamp(1.5rem,4vw,2.2rem);margin:5px 0}.menuCard>p{margin:4px 0 10px;color:#c4d8c4}.menuWallet{display:inline-flex;gap:7px;align-items:center;background:#091710;padding:7px 12px;border-radius:20px;color:#ffe58a;font-weight:900;margin:4px 0 10px}.menuDivider{color:#78917e}.menuCard h3{margin:9px 0 8px;font-size:1rem}.skinShop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.skinCard{background:#0b1b14;border:1px solid #71977a66;border-radius:11px;padding:9px 6px;min-width:0}.skinSwatch{height:28px;border-radius:8px;margin-bottom:6px;border:1px solid #ffffff55}.skinCard strong{display:block;font-size:.82rem}.skinCard small,.powerupRow small{display:block;color:#a9c0ad;font-size:.72rem;line-height:1.3;margin:3px 0 7px}.skinCard button{width:100%;padding:7px 5px;font-size:.75rem;border-radius:8px}.skinCard button:disabled{opacity:.65;cursor:default}.powerupRow{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:#0b1b14;border:1px solid #71977a66;border-radius:11px;padding:10px;margin-top:9px}.powerupRow strong{display:block}.powerupRow button{white-space:nowrap;padding:9px 11px;font-size:.8rem}.shopNotice{min-height:1.2em!important;font-size:.8rem!important;color:#ffe58a!important;margin:5px 0!important}.playButton{width:min(260px,100%);font-size:1rem;padding:12px 18px;margin-top:2px}@media(max-width:560px){.shopMenu{padding:6px}.menuCard{padding:11px}.skinShop{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.skinCard{padding:7px 5px}.powerupRow{padding:8px}.powerupRow small{max-width:180px}}</style>
 </head>
 <body>
 <main>
@@ -39,7 +40,17 @@ button:hover{filter:brightness(1.06)}button:focus-visible,a:focus-visible{outlin
 <p class="subtitle">Run through the forest, jump over logs, and collect glowing fireflies.</p>
 <section class="panel" aria-label="Forest Dash game">
 <div class="hud"><span>Score: <b id="score">0</b></span><span>Run Coins: <b id="coins">0</b></span><span>Total Coins: <b id="wallet">0</b></span><span>Best: <b id="best">0</b></span></div>
+<div class="gameStage">
 <canvas id="game" width="960" height="420" tabindex="0" aria-label="Game area. Press Space or Arrow Up to jump."></canvas>
+<section id="shopMenu" class="shopMenu" aria-label="Forest Dash menu">
+<div class="menuCard">
+<div class="menuEyebrow">THE GAME ZONE • ARCADE</div><h2 id="menuTitle">FOREST DASH</h2>
+<p id="menuSubtitle">Get ready for your next run!</p>
+<div class="menuWallet">🪙 <span id="menuWallet">0</span> coins <span class="menuDivider">•</span> Revives: <span id="reviveCount">0</span></div>
+<h3>Choose your runner skin</h3><div id="skinShop" class="skinShop"></div>
+<div class="powerupRow"><div><strong>✨ Revive</strong><small>Automatically saves you once when you hit an obstacle.</small></div><button id="buyRevive" type="button">Buy • 30 coins</button></div>
+<p id="shopNotice" class="shopNotice" aria-live="polite"></p><button id="menuPlay" class="playButton" type="button">PLAY</button>
+</div></section></div>
 <div class="controls"><span class="hint" id="message">Press Start, then use Space / ↑ to jump.</span><div><button id="jump" type="button">JUMP ↑</button> <button id="start" type="button">START GAME</button></div></div>
 </section>
 <p class="hint">Tip: You can also tap the game or the Jump button on a touchscreen. Press Space or ↑ to jump over logs and boulders.</p>
@@ -48,14 +59,21 @@ button:hover{filter:brightness(1.06)}button:focus-visible,a:focus-visible{outlin
 (() => {
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),walletEl=document.getElementById('wallet'),bestEl=document.getElementById('best'),message=document.getElementById('message'),startBtn=document.getElementById('start');
-let state='ready',score=0,coins=0,wallet=Number(localStorage.getItem('forestDashWallet')||0),best=Number(localStorage.getItem('forestDashBest')||0),speed=6,frame=0,obstacles=[],fireflies=[],clouds=[];
+let state='ready',score=0,coins=0,wallet=Math.max(0,Number(localStorage.getItem('forestDashWallet')||0)),best=Number(localStorage.getItem('forestDashBest')||0),speed=6,frame=0,obstacles=[],fireflies=[],clouds=[],revives=Math.max(0,Number(localStorage.getItem('forestDashRevives')||0)),invuln=0;
+const skinCatalog=[{id:'classic',name:'Classic',cost:0,body:'#d87945',head:'#a95f39',hat:'#4d8d4c',shoes:'#493d32'},{id:'sunset',name:'Sunset',cost:40,body:'#e58a55',head:'#b85c52',hat:'#e5b34e',shoes:'#49364a'},{id:'river',name:'River',cost:65,body:'#5b9eae',head:'#477b8d',hat:'#4c9b79',shoes:'#344d62'},{id:'twilight',name:'Twilight',cost:90,body:'#9b83bd',head:'#685b91',hat:'#d5a6d8',shoes:'#403852'}];
+let ownedSkins;try{ownedSkins=JSON.parse(localStorage.getItem('forestDashOwnedSkins')||'["classic"]');if(!Array.isArray(ownedSkins))ownedSkins=['classic']}catch(e){ownedSkins=['classic']}
+if(!ownedSkins.includes('classic'))ownedSkins.push('classic');
+let selectedSkin=localStorage.getItem('forestDashSelectedSkin')||'classic';if(!ownedSkins.includes(selectedSkin))selectedSkin='classic';
+const shopMenu=document.getElementById('shopMenu'),skinShop=document.getElementById('skinShop'),menuTitle=document.getElementById('menuTitle'),menuSubtitle=document.getElementById('menuSubtitle'),menuWallet=document.getElementById('menuWallet'),reviveCount=document.getElementById('reviveCount'),shopNotice=document.getElementById('shopNotice'),buyReviveBtn=document.getElementById('buyRevive');
 const palettes=[{sky1:'#c5e6d5',sky2:'#f1e8c9',sun:'#fff0b8',tree:'#527e68',tree2:'#789b73',ground:'#77966b',stripe:'#b4c58c',dash:'#587b58'},{sky1:'#e8d9bd',sky2:'#f4e8d4',sun:'#ffe2a0',tree:'#8b7657',tree2:'#b18b62',ground:'#a88a62',stripe:'#d0b58a',dash:'#80694d'},{sky1:'#c9d5e8',sky2:'#e8d9e6',sun:'#f8e6bd',tree:'#687d91',tree2:'#8a91a5',ground:'#7d8d85',stripe:'#b7b7a5',dash:'#65766e'},{sky1:'#c9e2df',sky2:'#e6efdb',sun:'#fff0c2',tree:'#547e78',tree2:'#82a18b',ground:'#779b83',stripe:'#b5cba9',dash:'#5f806c'}];
 const ground=340,player={x:125,y:ground-54,w:42,h:54,vy:0,onGround:true};
 bestEl.textContent=best;walletEl.textContent=wallet;
-function reset(){score=0;coins=0;speed=6;frame=0;obstacles=[];fireflies=[];player.y=ground-player.h;player.vy=0;player.onGround=true;scoreEl.textContent='0';coinsEl.textContent='0';}
+function saveShop(){localStorage.setItem('forestDashWallet',String(wallet));localStorage.setItem('forestDashOwnedSkins',JSON.stringify(ownedSkins));localStorage.setItem('forestDashSelectedSkin',selectedSkin);localStorage.setItem('forestDashRevives',String(revives));walletEl.textContent=wallet}
+function renderMenu(){menuWallet.textContent=wallet;reviveCount.textContent=revives;menuTitle.textContent=state==='over'?'RUN COMPLETE':'FOREST DASH';menuSubtitle.textContent=state==='over'?'You scored '+Math.floor(score)+' and collected '+coins+' coins.':'Choose a skin, stock up on power-ups, and hit the trail!';document.getElementById('menuPlay').textContent=state==='over'?'RUN AGAIN':'PLAY';skinShop.innerHTML=skinCatalog.map(skin=>{const owned=ownedSkins.includes(skin.id),selected=selectedSkin===skin.id;const action=selected?'SELECTED':owned?'EQUIP':'BUY • '+skin.cost;return '<div class="skinCard"><div class="skinSwatch" style="background:linear-gradient(90deg,'+skin.body+' 0 48%, '+skin.head+' 48% 72%, '+skin.hat+' 72%);"></div><strong>'+skin.name+'</strong><small>'+(owned?'Owned':skin.cost+' coins')+'</small><button type="button" data-skin="'+skin.id+'" '+(selected?'disabled':'')+'>'+action+'</button></div>'}).join('');buyReviveBtn.textContent='Buy • 30 coins';buyReviveBtn.disabled=wallet<30;shopMenu.classList.remove('hidden')}
+function reset(){score=0;coins=0;speed=6;frame=0;obstacles=[];fireflies=[];invuln=0;player.y=ground-player.h;player.vy=0;player.onGround=true;scoreEl.textContent='0';coinsEl.textContent='0';}
 function jump(){if(state==='ready'){begin();return}if(state!=='playing')return;if(player.onGround){player.vy=-15;player.onGround=false}}
-function begin(){reset();state='playing';startBtn.textContent='RESTART';message.textContent='Nice! Jump over logs and boulders, and collect fireflies.';canvas.focus()}
-function end(){state='over';best=Math.max(best,Math.floor(score));localStorage.setItem('forestDashBest',String(best));bestEl.textContent=best;message.textContent='Run over! You scored '+Math.floor(score)+' and collected '+coins+' coins. Your total is '+wallet+'. Press Restart to try again.';startBtn.textContent='PLAY AGAIN'}
+function begin(){reset();state='playing';shopMenu.classList.add('hidden');startBtn.textContent='RESTART';message.textContent='Nice! Jump over logs and boulders, and collect fireflies.';canvas.focus()}
+function end(){state='over';best=Math.max(best,Math.floor(score));localStorage.setItem('forestDashBest',String(best));bestEl.textContent=best;message.textContent='Run over! You scored '+Math.floor(score)+' and collected '+coins+' coins. Your total is '+wallet+'.';startBtn.textContent='PLAY AGAIN';renderMenu()}
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function drawTree(x,y,s,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y-s*1.8);ctx.lineTo(x-s*.65,y-s*.55);ctx.lineTo(x-s*.3,y-s*.55);ctx.lineTo(x-s*.85,y);ctx.lineTo(x+s*.85,y);ctx.lineTo(x+s*.3,y-s*.55);ctx.lineTo(x+s*.65,y-s*.55);ctx.closePath();ctx.fill();rect(x-4,y,8,25,'#76553b')}
 function draw(){
@@ -68,13 +86,10 @@ for(let x=-(frame*speed*.45%60);x<960;x+=60){rect(x,ground+35,26,4,p.dash)}
 for(const o of obstacles){if(o.type==='log'){ctx.fillStyle=o.color;ctx.beginPath();ctx.roundRect(o.x,o.y,o.w,o.h,o.h/2);ctx.fill();ctx.fillStyle=o.highlight;ctx.beginPath();ctx.ellipse(o.x+o.h*.45,o.y+o.h/2,o.h*.27,o.h*.34,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=o.dark;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(o.x+o.h*.45,o.y+o.h/2,o.h*.27,o.h*.34,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=o.dark;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(o.x+o.w*.65,o.y+o.h*.2);ctx.lineTo(o.x+o.w*.78,o.y+o.h*.8);ctx.stroke()}else{ctx.fillStyle=o.color;ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=o.highlight;ctx.beginPath();ctx.ellipse(o.x+o.w*.34,o.y+o.h*.27,o.w*.17,o.h*.12,-.5,0,Math.PI*2);ctx.fill();ctx.fillStyle=o.dark;ctx.beginPath();ctx.arc(o.x+o.w*.7,o.y+o.h*.65,3,0,Math.PI*2);ctx.fill()}}
 for(const c of fireflies){ctx.fillStyle='#fff58a';ctx.beginPath();ctx.arc(c.x,c.y,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fffbd0';ctx.beginPath();ctx.arc(c.x,c.y,3,0,Math.PI*2);ctx.fill()}
 const px=player.x,py=player.y;
-ctx.fillStyle='#315e43';ctx.beginPath();ctx.ellipse(px+21,py+player.h-3,22,7,0,0,Math.PI*2);ctx.fill();
-rect(px+9,py+15,26,31,'#d87945');rect(px+6,py+5,31,24,'#a95f39');
-ctx.fillStyle='#f0c69a';ctx.beginPath();ctx.arc(px+22,py+16,13,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#263c2c';ctx.beginPath();ctx.arc(px+17,py+14,2,0,Math.PI*2);ctx.arc(px+27,py+14,2,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#4d8d4c';ctx.beginPath();ctx.moveTo(px+7,py+9);ctx.lineTo(px+12,py-2);ctx.lineTo(px+18,py+7);ctx.lineTo(px+25,py-4);ctx.lineTo(px+32,py+8);ctx.closePath();ctx.fill();
-rect(px+8,py+43,10,11,'#493d32');rect(px+26,py+43,10,11,'#493d32');
-if(state==='ready'||state==='over'){ctx.fillStyle='#10251ee8';ctx.fillRect(0,0,960,420);ctx.textAlign='center';ctx.fillStyle='#f5ffe9';ctx.font='bold 42px system-ui';ctx.fillText(state==='ready'?'READY, RUNNER?':'NICE RUN!',480,185);ctx.font='20px system-ui';ctx.fillStyle='#c7f7bb';ctx.fillText(state==='ready'?'Press Start to begin':'Press Play Again for another run',480,225)}
+const skin=skinCatalog.find(item=>item.id===selectedSkin)||skinCatalog[0];ctx.globalAlpha=invuln>0&&Math.floor(frame/5)%2===0?.35:1;
+ctx.fillStyle='#315e43';ctx.beginPath();ctx.ellipse(px+21,py+player.h-3,22,7,0,0,Math.PI*2);ctx.fill();rect(px+9,py+15,26,31,skin.body);rect(px+6,py+5,31,24,skin.head);
+ctx.fillStyle='#f0c69a';ctx.beginPath();ctx.arc(px+22,py+16,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#263c2c';ctx.beginPath();ctx.arc(px+17,py+14,2,0,Math.PI*2);ctx.arc(px+27,py+14,2,0,Math.PI*2);ctx.fill();
+ctx.fillStyle=skin.hat;ctx.beginPath();ctx.moveTo(px+7,py+9);ctx.lineTo(px+12,py-2);ctx.lineTo(px+18,py+7);ctx.lineTo(px+25,py-4);ctx.lineTo(px+32,py+8);ctx.closePath();ctx.fill();rect(px+8,py+43,10,11,skin.shoes);rect(px+26,py+43,10,11,skin.shoes);ctx.globalAlpha=1;
 }
 function update(){
 if(state==='playing'){
@@ -85,17 +100,19 @@ for(const o of obstacles)o.x-=speed;
 for(const c of fireflies)c.x-=speed;
 obstacles=obstacles.filter(o=>o.x+o.w>0);fireflies=fireflies.filter(c=>c.x>-20);
 player.vy+=.72;player.y+=player.vy;if(player.y>=ground-player.h){player.y=ground-player.h;player.vy=0;player.onGround=true}
-for(const o of obstacles){if(player.x+player.w-7>o.x&&player.x+7<o.x+o.w&&player.y+player.h-5>o.y+4){end();break}}
+if(invuln>0)invuln--;for(const o of obstacles){if(invuln<=0&&player.x+player.w-7>o.x&&player.x+7<o.x+o.w&&player.y+player.h-5>o.y+4){if(revives>0){revives--;saveShop();invuln=90;player.y=ground-player.h-22;player.vy=-10;player.onGround=false;obstacles=obstacles.filter(item=>item.x>player.x+player.w+24||item.x+item.w<player.x);message.textContent='Revive used! Keep running!'}else{end();break}}}
 for(let i=fireflies.length-1;i>=0;i--){const c=fireflies[i];if(Math.abs((player.x+player.w/2)-c.x)<27&&Math.abs((player.y+player.h/2)-c.y)<35){fireflies.splice(i,1);coins++;wallet++;coinsEl.textContent=coins;walletEl.textContent=wallet;localStorage.setItem('forestDashWallet',String(wallet))}}
 scoreEl.textContent=Math.floor(score);
 }
 draw();requestAnimationFrame(update)
 }
-startBtn.addEventListener('click',begin);
+startBtn.addEventListener('click',begin);document.getElementById('menuPlay').addEventListener('click',begin);
+skinShop.addEventListener('click',event=>{const button=event.target.closest('button[data-skin]');if(!button)return;const skin=skinCatalog.find(item=>item.id===button.dataset.skin);if(!skin)return;if(ownedSkins.includes(skin.id)){selectedSkin=skin.id;saveShop();shopNotice.textContent=skin.name+' equipped!'}else if(wallet>=skin.cost){wallet-=skin.cost;ownedSkins.push(skin.id);selectedSkin=skin.id;saveShop();shopNotice.textContent=skin.name+' purchased and equipped!'}else{shopNotice.textContent='You need '+(skin.cost-wallet)+' more coins for that skin.'}renderMenu()});
+buyReviveBtn.addEventListener('click',()=>{if(wallet<30){shopNotice.textContent='You need 30 coins to buy a revive.';return}wallet-=30;revives++;saveShop();shopNotice.textContent='Revive added to your inventory!';renderMenu()});
 document.getElementById('jump').addEventListener('click',jump);
 canvas.addEventListener('pointerdown',jump);
 window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();jump()}});
-update();
+renderMenu();update();
 })();
 </script>
 <button id="gameFullscreen" type="button" aria-label="Enter fullscreen">⛶ Fullscreen</button>
