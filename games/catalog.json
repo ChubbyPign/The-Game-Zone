@@ -6,8 +6,7 @@
       "category": "Arcade",
       "icon": "🌲",
       "path": "games/forest-dash/",
-      "cover": "images/covers/game-covers.webp",
-      "coverPosition": "0% 0%"
+      "cover": "images/covers/forest-dash.svg"
     },
     {
       "title": "Desert Run",
@@ -15,8 +14,7 @@
       "category": "Arcade",
       "icon": "🏜️",
       "path": "games/desert-run/",
-      "cover": "images/covers/game-covers.webp",
-      "coverPosition": "50% 0%"
+      "cover": "images/covers/desert-run.svg"
     },
     {
       "title": "Lost in the Woods",
@@ -24,8 +22,7 @@
       "category": "Adventure",
       "icon": "🌳",
       "path": "games/lost-in-the-woods/",
-      "cover": "images/covers/game-covers.webp",
-      "coverPosition": "100% 0%"
+      "cover": "images/covers/lost-in-the-woods.svg"
     },
     {
       "title": "Treasure Cave",
@@ -33,8 +30,7 @@
       "category": "Adventure",
       "icon": "💎",
       "path": "games/treasure-cave/",
-      "cover": "images/covers/game-covers.webp",
-      "coverPosition": "0% 50%"
+      "cover": "images/covers/treasure-cave.svg"
     },
     {
       "title": "Tile Shift",
@@ -42,8 +38,7 @@
       "category": "Puzzle",
       "icon": "🔢",
       "path": "games/tile-shift/",
-      "cover": "images/covers/game-covers.webp",
-      "coverPosition": "50% 50%"
+      "cover": "images/covers/tile-shift.svg"
     },
     {
       "title": "Memory Match",
@@ -51,8 +46,7 @@
       "category": "Puzzle",
       "icon": "🧠",
       "path": "games/memory-match/",
-      "cover": "images/covers/game-covers.webp",
-      "coverPosition": "100% 50%"
+      "cover": "images/covers/memory-match.svg"
     },
     {
       "title": "Glow Maze",
@@ -60,8 +54,7 @@
       "category": "Arcade",
       "icon": "✨",
       "path": "games/glow-maze/",
-      "cover": "images/covers/game-covers.webp",
-      "coverPosition": "0% 100%"
+      "cover": "images/covers/glow-maze.svg"
     }
   ]
 }
