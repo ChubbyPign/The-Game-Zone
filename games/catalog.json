@@ -1,11 +1,10 @@
 {
   "games": [
-    {
-      "title": "Forest Dash",
-      "description": "Run through a forest, jump over logs, and collect glowing fireflies.",
-      "category": "Arcade",
-      "icon": "🌲",
-      "path": "games/forest-dash/"
-    }
+    {"title":"Forest Dash","description":"Run through a forest, jump over logs, and collect glowing fireflies.","category":"Arcade","icon":"🌲","path":"games/forest-dash/"},
+    {"title":"Desert Run","description":"Dodge tumbleweeds and collect sun tokens in a speedy desert run.","category":"Arcade","icon":"🏜️","path":"games/desert-run/"},
+    {"title":"Lost in the Woods","description":"Explore a forest maze, find three acorns, and unlock the gate.","category":"Adventure","icon":"🌳","path":"games/lost-in-the-woods/"},
+    {"title":"Treasure Cave","description":"Explore winding cave passages, collect four crystals, and find the exit.","category":"Adventure","icon":"💎","path":"games/treasure-cave/"},
+    {"title":"Tile Shift","description":"Slide numbered tiles into order using the empty space.","category":"Puzzle","icon":"🔢","path":"games/tile-shift/"},
+    {"title":"Memory Match","description":"Flip cards and find all eight matching pairs.","category":"Puzzle","icon":"🧠","path":"games/memory-match/"}
   ]
 }
