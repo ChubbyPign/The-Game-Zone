@@ -18,6 +18,13 @@ h1{margin:2px 0;font-size:clamp(2rem,6vw,3.1rem);letter-spacing:2px}.sub{color:#
 .pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px;justify-content:center;margin:10px auto}.pad button{padding:9px 0;font-size:18px}.empty{visibility:hidden}
 @media(min-width:650px){.pad{display:none}}
 </style>
+<style>
+#gameFullscreen{position:fixed;top:12px;right:12px;z-index:9999;padding:10px 14px;border:1px solid #ffffff55;border-radius:10px;background:#17243a;color:#fff;font:700 14px system-ui;cursor:pointer;box-shadow:0 3px 12px #0005}
+#gameFullscreen:hover{filter:brightness(1.2)}
+#gameFullscreen:focus-visible{outline:3px solid #fff;outline-offset:3px}
+:fullscreen{background:#101820}
+:fullscreen body{min-height:100vh}
+</style>
 </head>
 <body><main>
 <a class="back" href="../../">← Back to The Game Zone</a>
@@ -67,4 +74,11 @@ document.addEventListener('keydown',e=>{const m={ArrowUp:'up',w:'up',W:'up',Arro
 document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('click',()=>setDir(b.dataset.dir))});
 document.getElementById('start').onclick=reset;document.getElementById('pause').onclick=()=>{if(!active)return;paused=!paused;msg.textContent=paused?'Paused':'Keep collecting sparks!'};
 reset();
-</script></body></html>
+</script><button id="gameFullscreen" type="button" aria-label="Enter fullscreen">⛶ Fullscreen</button>
+<script>
+(()=>{const button=document.getElementById('gameFullscreen');if(!button)return;
+function update(){const active=!!document.fullscreenElement;button.textContent=active?'⛶ Exit Fullscreen':'⛶ Fullscreen';button.setAttribute('aria-label',active?'Exit fullscreen':'Enter fullscreen');}
+button.addEventListener('click',async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else{await document.documentElement.requestFullscreen();}}catch(error){button.textContent='Fullscreen unavailable';setTimeout(update,1800);}});
+document.addEventListener('fullscreenchange',update);update();})();
+</script>
+</body></html>
