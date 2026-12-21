@@ -19,21 +19,30 @@ html.fullscreenFallback body{position:fixed;inset:0;z-index:2147483646;display:b
 html.fullscreenFallback body>main{width:min(1100px,100%);min-height:100%;margin:0 auto;padding:8px}
 html.fullscreenFallback #gameFullscreen{position:fixed;top:12px;right:12px;z-index:2147483647}
 html:fullscreen{background:#101820}html:fullscreen body{min-height:100vh}
-</style></head><body><main><a class="back-home" href="../../"><span aria-hidden="true">←</span><span>Back to The Game Zone</span></a><h1>🧠 Memory Match</h1><p class="hint">Flip two cards at a time and find all eight matching pairs.</p><section class="panel"><div class="stats"><span>Moves: <b id="moves">0</b></span><span>Pairs: <b id="pairs">0</b>/8</span></div><div id="board" class="board"></div><p class="hint" id="msg">Choose any two cards to begin.</p><button id="again">SHUFFLE & RESTART</button></section></main><script>(()=>{const faces=['🌻','🐸','🍄','🦋','🍓','🐝','🌈','🦊'];let deck=[],first=null,lock=false,moves=0,pairs=0;const board=document.getElementById('board');function setup(){deck=[...faces,...faces].sort(()=>Math.random()-.5);first=null;lock=false;moves=pairs=0;document.getElementById('moves').textContent=0;document.getElementById('pairs').textContent=0;document.getElementById('msg').textContent='Choose any two cards to begin.';board.innerHTML='';deck.forEach((face,i)=>{let b=document.createElement('button');b.className='card';b.textContent='?';b.setAttribute('aria-label','Hidden card');b.onclick=()=>flip(i,b);board.append(b)})}function flip(i,b){if(lock||b.classList.contains('open')||b.classList.contains('matched'))return;b.textContent=deck[i];b.classList.add('open');b.setAttribute('aria-label',deck[i]);if(first===null){first={i,b};return}moves++;document.getElementById('moves').textContent=moves;if(deck[first.i]===deck[i]){first.b.classList.add('matched');b.classList.add('matched');first.b.disabled=b.disabled=true;pairs++;document.getElementById('pairs').textContent=pairs;first=null;if(pairs===8)document.getElementById('msg').textContent='You found every pair in '+moves+' moves! 🎉'}else{lock=true;let old=first;first=null;setTimeout(()=>{old.b.textContent='?';b.textContent='?';old.b.classList.remove('open');b.classList.remove('open');old.b.setAttribute('aria-label','Hidden card');b.setAttribute('aria-label','Hidden card');lock=false},750)}}document.getElementById('again').onclick=setup;setup()})();</script><button id="gameFullscreen" type="button" aria-label="Enter fullscreen">⛶ Fullscreen</button>
+</style><style>
+/* Reliable native fullscreen and viewport fallback for Chromebook browsers. */
+html:fullscreen,html:-webkit-full-screen{width:100%;height:100%;background:#101820}
+html:fullscreen body,html:-webkit-full-screen body{min-height:100vh;min-height:100dvh;width:100%;display:grid;place-items:center;padding:54px 18px 18px;overflow:auto}
+html:fullscreen main,html:-webkit-full-screen main{width:min(1100px,100%)}
+html.fullscreenFallback,html.fullscreenFallback body{width:100%;height:100%;min-height:100%;background:#101820}
+html.fullscreenFallback body{display:grid;place-items:center;padding:54px 18px 18px;overflow:auto}
+html.fullscreenFallback main{width:min(1100px,100%)}
+</style>\n</head><body><main><a class="back-home" href="../../"><span aria-hidden="true">←</span><span>Back to The Game Zone</span></a><h1>🧠 Memory Match</h1><p class="hint">Flip two cards at a time and find all eight matching pairs.</p><section class="panel"><div class="stats"><span>Moves: <b id="moves">0</b></span><span>Pairs: <b id="pairs">0</b>/8</span></div><div id="board" class="board"></div><p class="hint" id="msg">Choose any two cards to begin.</p><button id="again">SHUFFLE & RESTART</button></section></main><script>(()=>{const faces=['🌻','🐸','🍄','🦋','🍓','🐝','🌈','🦊'];let deck=[],first=null,lock=false,moves=0,pairs=0;const board=document.getElementById('board');function setup(){deck=[...faces,...faces].sort(()=>Math.random()-.5);first=null;lock=false;moves=pairs=0;document.getElementById('moves').textContent=0;document.getElementById('pairs').textContent=0;document.getElementById('msg').textContent='Choose any two cards to begin.';board.innerHTML='';deck.forEach((face,i)=>{let b=document.createElement('button');b.className='card';b.textContent='?';b.setAttribute('aria-label','Hidden card');b.onclick=()=>flip(i,b);board.append(b)})}function flip(i,b){if(lock||b.classList.contains('open')||b.classList.contains('matched'))return;b.textContent=deck[i];b.classList.add('open');b.setAttribute('aria-label',deck[i]);if(first===null){first={i,b};return}moves++;document.getElementById('moves').textContent=moves;if(deck[first.i]===deck[i]){first.b.classList.add('matched');b.classList.add('matched');first.b.disabled=b.disabled=true;pairs++;document.getElementById('pairs').textContent=pairs;first=null;if(pairs===8)document.getElementById('msg').textContent='You found every pair in '+moves+' moves! 🎉'}else{lock=true;let old=first;first=null;setTimeout(()=>{old.b.textContent='?';b.textContent='?';old.b.classList.remove('open');b.classList.remove('open');old.b.setAttribute('aria-label','Hidden card');b.setAttribute('aria-label','Hidden card');lock=false},750)}}document.getElementById('again').onclick=setup;setup()})();</script><button id="gameFullscreen" type="button" aria-label="Enter fullscreen">⛶ Fullscreen</button>
 <script>
-(()=>{const button=document.getElementById('gameFullscreen');if(!button)return;
-const root=document.documentElement;
-const active=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||document.webkitIsFullScreen);
-function update(){const on=active()||root.classList.contains('fullscreenFallback');button.textContent=on?'⛶ Exit Fullscreen':'⛶ Fullscreen';button.setAttribute('aria-label',on?'Exit fullscreen':'Enter fullscreen');}
-function exitFallback(){root.classList.remove('fullscreenFallback');update();}
-button.addEventListener('click',async()=>{
- if(root.classList.contains('fullscreenFallback')){exitFallback();return;}
- if(active()){try{if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}update();return;}
- try{const request=root.requestFullscreen||root.webkitRequestFullscreen;if(!request)throw new Error('Fullscreen unavailable');await request.call(root);}
- catch(e){root.classList.add('fullscreenFallback');}
- update();
-});
-document.addEventListener('fullscreenchange',update);document.addEventListener('webkitfullscreenchange',update);update();
+(()=>{
+ const button=document.getElementById('gameFullscreen');if(!button)return;
+ const root=document.documentElement;
+ const isNative=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||document.webkitIsFullScreen);
+ const isFallback=()=>root.classList.contains('fullscreenFallback');
+ function update(){const on=isNative()||isFallback();button.textContent=on?'⛶ Exit Fullscreen':'⛶ Fullscreen';button.setAttribute('aria-label',on?'Exit fullscreen':'Enter fullscreen');}
+ async function leave(){if(isFallback())root.classList.remove('fullscreenFallback');if(isNative()){try{if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}}update();}
+ button.addEventListener('click',async()=>{
+  if(isNative()||isFallback()){await leave();return;}
+  try{const request=root.requestFullscreen||root.webkitRequestFullscreen;if(!request)throw new Error('Fullscreen API unavailable');await request.call(root);}
+  catch(e){root.classList.add('fullscreenFallback');}
+  update();
+ });
+ document.addEventListener('fullscreenchange',update);document.addEventListener('webkitfullscreenchange',update);update();
 })();
 </script>
 </body></html>
