@@ -169,7 +169,7 @@
       }
     }
 
-    fetch('./games/catalog.json')
+    fetch('./games/catalog.json?v=3')
       .then(response => {
         if (!response.ok) throw new Error('Catalog unavailable');
         return response.json();
@@ -178,7 +178,7 @@
       .catch(() => renderGames([]));
 
     search.addEventListener('input', () => {
-      fetch('./games/catalog.json').then(r => r.json()).then(data => renderGames(Array.isArray(data.games) ? data.games : []));
+      fetch('./games/catalog.json?v=3').then(r => r.json()).then(data => renderGames(Array.isArray(data.games) ? data.games : []));
     });
   </script>
 </body>
