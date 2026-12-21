@@ -1,1 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><defs><linearGradient id="s" y2="1"><stop stop-color="#45b7e8"/><stop offset="1" stop-color="#d5edb0"/></linearGradient><linearGradient id="g" y2="1"><stop stop-color="#8bd34e"/><stop offset="1" stop-color="#315b37"/></linearGradient></defs><rect width="960" height="540" fill="url(#s)"/><circle cx="770" cy="110" r="58" fill="#fff0a6"/><path d="M0 350 140 190 270 350 420 160 590 350 730 200 960 380V540H0Z" fill="#6b9f78"/><path d="M0 390Q220 320 430 400T960 380V540H0Z" fill="#a5d86a"/><g fill="#275e3e"><path d="M60 340 135 105 210 340Z"/><path d="M180 355 270 80 360 355Z"/><path d="M710 360 790 90 870 360Z"/><path d="M810 380 885 155 960 380Z"/></g><path d="M0 470Q240 385 450 455T960 440V540H0Z" fill="url(#g)"/><g fill="#fff7a9"><circle cx="440" cy="180" r="8"/><circle cx="520" cy="255" r="6"/><circle cx="650" cy="190" r="7"/></g><g transform="translate(330 250)"><ellipse cx="65" cy="205" rx="80" ry="16" fill="#254b30" opacity=".3"/><path d="M28 108 20 185h32l15-70m24-5 20 75h32l-8-88" fill="#70452c" stroke="#452d23" stroke-width="8" stroke-linejoin="round"/><path d="M20 65q55-40 110 5l-8 76H24Z" fill="#e28b48" stroke="#6e462c" stroke-width="7"/><circle cx="77" cy="47" r="43" fill="#f4c18b" stroke="#70452c" stroke-width="7"/><path d="M31 36q5-60 85-50 38 10 45 48Z" fill="#4a853f" stroke="#244e33" stroke-width="8"/><path d="M24 38h146" stroke="#244e33" stroke-width="12" stroke-linecap="round"/><circle cx="62" cy="47" r="5" fill="#24382b"/><circle cx="92" cy="47" r="5" fill="#24382b"/><path d="M63 68q15 16 30 0" fill="none" stroke="#a74e37" stroke-width="5" stroke-linecap="round"/></g><text x="38" y="70" fill="#fff" font-family="system-ui" font-size="42" font-weight="900" letter-spacing="3">FOREST DASH</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+<title id="title">Forest Dash</title><desc id="desc">A forest adventure game cover featuring a runner leaping over a log.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#42b9ed"/><stop offset="1" stop-color="#d8f5c0"/></linearGradient>
+ <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#65bb69"/><stop offset="1" stop-color="#174d38"/></linearGradient>
+ <linearGradient id="titleFill" x2="0" y2="1"><stop stop-color="#d5ff75"/><stop offset=".52" stop-color="#68d94d"/><stop offset="1" stop-color="#24853e"/></linearGradient>
+ <linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ffd26c"/><stop offset="1" stop-color="#f0782e"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="960" height="640" fill="url(#sky)"/>
+<circle cx="790" cy="142" r="58" fill="#fff5b4" opacity=".92"/>
+<path d="M0 330 125 185 250 335 365 145 515 342 670 180 820 342 960 200V640H0Z" fill="#76a98a"/>
+<path d="M0 390Q180 300 360 390T720 370T960 390V640H0Z" fill="#43865a"/>
+<g fill="#1d593e">
+ <path d="M-40 390 45 115 130 390Z"/><path d="M75 390 160 75 245 390Z"/><path d="M720 400 810 65 900 400Z"/><path d="M835 405 915 150 995 405Z"/>
+</g>
+<path d="M0 475Q230 395 420 470T960 455V640H0Z" fill="url(#hill)"/>
+<path d="M0 550Q230 470 430 530T960 505V640H0Z" fill="#8ccf55"/>
+<path d="M0 600Q240 520 460 585T960 560V640H0Z" fill="#4c963f"/>
+<g opacity=".95" fill="#f9ffb0" filter="url(#glow)"><circle cx="150" cy="330" r="6"/><circle cx="220" cy="405" r="5"/><circle cx="760" cy="330" r="7"/><circle cx="850" cy="430" r="5"/></g>
+<g filter="url(#shadow)" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="1000" letter-spacing="-3">
+ <text x="480" y="105" font-size="78" fill="#173c2b" stroke="#173c2b" stroke-width="18" stroke-linejoin="round">FOREST <tspan fill="#f0782e">DASH</tspan></text>
+ <text x="480" y="105" font-size="78" fill="url(#titleFill)" stroke="#eaffc9" stroke-width="3" paint-order="stroke">FOREST <tspan fill="url(#orange)" stroke="#fff0b1">DASH</tspan></text>
+</g>
+<g transform="translate(335 280)" filter="url(#shadow)">
+ <ellipse cx="105" cy="250" rx="130" ry="20" fill="#173c2c" opacity=".35"/>
+ <!-- backpack and body -->
+ <path d="M35 105Q-5 115 2 165L36 192 68 160Z" fill="#a75a32" stroke="#573d2c" stroke-width="9"/>
+ <path d="M62 112Q112 95 153 131L137 207Q95 230 48 190Z" fill="#f28a36" stroke="#713f29" stroke-width="9"/>
+ <path d="M75 128 132 143" stroke="#ffd16c" stroke-width="10" stroke-linecap="round"/>
+ <!-- legs -->
+ <path d="M72 190 35 246 4 238 -12 264Q20 286 63 270L113 215Z" fill="#a76d3b" stroke="#553c2a" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M118 190 157 235 185 224 204 246Q184 275 139 259L93 222Z" fill="#a76d3b" stroke="#553c2a" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M-15 252 34 254 45 275 -26 278Q-48 267 -15 252Z" fill="#303b3b" stroke="#182b2c" stroke-width="8"/>
+ <path d="M177 231 214 241 230 263 171 258Q154 246 177 231Z" fill="#303b3b" stroke="#182b2c" stroke-width="8"/>
+ <!-- arms -->
+ <path d="M50 132 8 166 -24 144 -39 164Q-12 204 26 193L80 164Z" fill="#f28a36" stroke="#713f29" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M143 135 183 160 213 137 228 157Q207 197 168 186L130 165Z" fill="#f28a36" stroke="#713f29" stroke-width="10" stroke-linejoin="round"/>
+ <!-- head -->
+ <circle cx="103" cy="77" r="55" fill="#f2bd83" stroke="#70452e" stroke-width="9"/>
+ <path d="M53 65Q44 2 112 3Q174 4 169 65L145 47 62 49Z" fill="#4c9146" stroke="#244e35" stroke-width="10"/>
+ <path d="M58 44Q110 21 163 47" fill="none" stroke="#b7ed76" stroke-width="8"/>
+ <path d="M84 77q-8 10 1 17m42-17q-8 10 1 17" fill="none" stroke="#283c30" stroke-width="7" stroke-linecap="round"/>
+ <path d="M94 111q18 15 36-2" fill="none" stroke="#a64d35" stroke-width="6" stroke-linecap="round"/>
+</g>
+<!-- coins -->
+<g filter="url(#glow)" stroke="#fff3a5" stroke-width="5"><circle cx="230" cy="455" r="28" fill="#ffc83d"/><circle cx="750" cy="495" r="34" fill="#ffc83d"/><circle cx="690" cy="340" r="20" fill="#ffc83d"/></g>
+<g fill="#fff3b0" font-family="system-ui" font-weight="900" font-size="30" text-anchor="middle"><text x="230" y="465">$</text><text x="750" y="506">$</text><text x="690" y="350">$</text></g>
+<path d="M0 620Q200 590 400 620T800 615T960 610" fill="none" stroke="#d6ff83" stroke-width="10" opacity=".8"/>
+</svg>
