@@ -52,7 +52,7 @@ function end(){state='over';best=Math.max(best,Math.floor(score));localStorage.s
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function drawTree(x,y,s,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y-s*1.8);ctx.lineTo(x-s*.65,y-s*.55);ctx.lineTo(x-s*.3,y-s*.55);ctx.lineTo(x-s*.85,y);ctx.lineTo(x+s*.85,y);ctx.lineTo(x+s*.3,y-s*.55);ctx.lineTo(x+s*.65,y-s*.55);ctx.closePath();ctx.fill();rect(x-4,y,8,25,'#76553b')}
 function draw(){
-const p=palettes[Math.floor(frame/900)%palettes.length];
+const p=palettes[Math.floor(frame/360)%palettes.length];
 const g=ctx.createLinearGradient(0,0,0,420);g.addColorStop(0,p.sky1);g.addColorStop(1,p.sky2);ctx.fillStyle=g;ctx.fillRect(0,0,960,420);
 ctx.fillStyle=p.sun;ctx.beginPath();ctx.arc(790,78,34,0,Math.PI*2);ctx.fill();
 for(let i=0;i<7;i++){let x=(i*180-(frame*.35)%1260+1260)%1260-100;drawTree(x,ground-28,48+(i%3)*8,i%2?p.tree:p.tree2)}
@@ -72,7 +72,7 @@ if(state==='ready'||state==='over'){ctx.fillStyle='#10251ee8';ctx.fillRect(0,0,9
 function update(){
 if(state==='playing'){
 frame++;score+=.12*speed;speed=Math.min(11,6+score/180);
-if(frame%Math.max(58,Math.floor(104-speed*3))===0){const type=Math.random()<.55?'log':'boulder';const h=type==='log'?22+Math.random()*28:30+Math.random()*36;const w=type==='log'?42+Math.random()*48:34+Math.random()*34;const sets=type==='log'?[['#91694c','#c29a70','#684b39'],['#a66e4c','#d19b6b','#754a35'],['#80664f','#b49a78','#584735']]:[['#78858a','#b4c0bf','#536168'],['#8c8178','#c2b4a1','#5e554f'],['#697f7b','#a7b8a8','#465c58']];const colors=sets[Math.floor(Math.random()*sets.length)];obstacles.push({type,x:980,y:ground-h,w,h,color:colors[0],highlight:colors[1],dark:colors[2]});}
+if(frame%Math.max(58,Math.floor(104-speed*3))===0){const type=Math.random()<.55?'log':'boulder';const h=type==='log'?20+Math.random()*18:25+Math.random()*23;const w=type==='log'?48+Math.random()*56:32+Math.random()*36;const sets=type==='log'?[['#91694c','#c29a70','#684b39'],['#a66e4c','#d19b6b','#754a35'],['#80664f','#b49a78','#584735']]:[['#78858a','#b4c0bf','#536168'],['#8c8178','#c2b4a1','#5e554f'],['#697f7b','#a7b8a8','#465c58']];const colors=sets[Math.floor(Math.random()*sets.length)];obstacles.push({type,x:980,y:ground-h,w,h,color:colors[0],highlight:colors[1],dark:colors[2]});}
 if(frame%105===0)fireflies.push({x:980,y:ground-70-Math.random()*65});
 for(const o of obstacles)o.x-=speed;
 for(const c of fireflies)c.x-=speed;
