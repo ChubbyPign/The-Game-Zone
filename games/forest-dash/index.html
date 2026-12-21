@@ -100,7 +100,7 @@ for(const o of obstacles)o.x-=speed;
 for(const c of fireflies)c.x-=speed;
 obstacles=obstacles.filter(o=>o.x+o.w>0);fireflies=fireflies.filter(c=>c.x>-20);
 player.vy+=.72;player.y+=player.vy;if(player.y>=ground-player.h){player.y=ground-player.h;player.vy=0;player.onGround=true}
-if(invuln>0)invuln--;for(const o of obstacles){if(invuln<=0&&player.x+player.w-7>o.x&&player.x+7<o.x+o.w&&player.y+player.h-5>o.y+4){if(revives>0){revives--;saveShop();invuln=90;player.y=ground-player.h-22;player.vy=-10;player.onGround=false;obstacles=obstacles.filter(item=>item.x>player.x+player.w+24||item.x+item.w<player.x);message.textContent='Revive used! Keep running!'}else{end();break}}}
+if(invuln>0)invuln--;for(const o of obstacles){if(invuln<=0&&player.x+player.w-7>o.x&&player.x+7<o.x+o.w&&player.y+player.h-5>o.y+4){if(revives>0){revives--;saveShop();invuln=90;player.y=ground-player.h-22;player.vy=-10;player.onGround=false;obstacles=obstacles.filter(item=>item.x>player.x+player.w+24||item.x+item.w<player.x);message.textContent='Revive used! Keep running!';break}else{end();break}}}
 for(let i=fireflies.length-1;i>=0;i--){const c=fireflies[i];if(Math.abs((player.x+player.w/2)-c.x)<27&&Math.abs((player.y+player.h/2)-c.y)<35){fireflies.splice(i,1);coins++;wallet++;coinsEl.textContent=coins;walletEl.textContent=wallet;localStorage.setItem('forestDashWallet',String(wallet))}}
 scoreEl.textContent=Math.floor(score);
 }
