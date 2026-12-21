@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101426">
+  <meta name="description" content="The Game Zone — a home for browser games.">
+  <title>The Game Zone</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18233e;
+      --text: #f4f7ff;
+      --muted: #a5b0ca;
+      --line: rgba(173, 192, 235, .15);
+      --cyan: #5de4e8;
+      --purple: #a78bfa;
+      --pink: #ff83c6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(93,228,232,.13), transparent 34rem),
+        radial-gradient(ellipse at 92% 8%, rgba(167,139,250,.15), transparent 32rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:25px 0; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:12px; color:var(--text); text-decoration:none; font-weight:850; letter-spacing:-.04em; font-size:1.2rem; }
+    .brand-mark { display:grid; place-items:center; width:39px; height:39px; border-radius:12px; color:#07111d; background:linear-gradient(135deg,var(--cyan),var(--purple)); box-shadow:0 5px 24px rgba(93,228,232,.18); }
+    .brand-mark svg { width:23px; height:23px; }
+    .header-note { color:var(--muted); font-size:.9rem; }
+    main { padding:66px 0 76px; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; padding:7px 11px; border:1px solid rgba(93,228,232,.25); border-radius:999px; color:var(--cyan); background:rgba(93,228,232,.07); font-size:.75rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+    .eyebrow-dot { width:7px; height:7px; border-radius:50%; background:var(--cyan); box-shadow:0 0 12px var(--cyan); }
+    h1 { max-width:760px; margin:20px 0 12px; font-size:clamp(2.8rem, 7vw, 5.2rem); line-height:.98; letter-spacing:-.075em; }
+    h1 span { color:transparent; background:linear-gradient(90deg,var(--cyan),#9bb6ff 52%,var(--pink)); background-clip:text; -webkit-background-clip:text; }
+    .intro { max-width:610px; margin:0; color:var(--muted); font-size:1.08rem; line-height:1.7; }
+    .library-head { display:flex; align-items:end; justify-content:space-between; gap:20px; margin:58px 0 18px; }
+    h2 { margin:0; font-size:1.35rem; letter-spacing:-.035em; }
+    .count { color:var(--muted); font-size:.9rem; }
+    .empty-state { position:relative; overflow:hidden; display:grid; justify-items:center; text-align:center; padding:62px 24px; border:1px dashed rgba(165,176,202,.3); border-radius:22px; background:linear-gradient(145deg,rgba(24,35,62,.72),rgba(18,26,48,.76)); }
+    .empty-state:before { content:""; position:absolute; width:260px; height:180px; top:-125px; left:calc(50% - 130px); border-radius:50%; background:rgba(93,228,232,.15); filter:blur(42px); }
+    .empty-icon { position:relative; display:grid; place-items:center; width:68px; height:68px; margin-bottom:18px; border:1px solid var(--line); border-radius:20px; color:var(--cyan); background:rgba(93,228,232,.08); }
+    .empty-icon svg { width:34px; height:34px; }
+    .empty-state h3 { margin:0 0 8px; font-size:1.35rem; letter-spacing:-.035em; }
+    .empty-state p { max-width:440px; margin:0; color:var(--muted); line-height:1.65; }
+    .game-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:18px; }
+    .game-card { overflow:hidden; border:1px solid var(--line); border-radius:17px; background:var(--panel); transition:transform .18s ease,border-color .18s ease; }
+    .game-card:hover { transform:translateY(-3px); border-color:rgba(93,228,232,.45); }
+    .game-art { display:grid; place-items:center; min-height:145px; color:var(--cyan); background:linear-gradient(135deg,rgba(93,228,232,.12),rgba(167,139,250,.14)); }
+    .game-art svg { width:45px; height:45px; }
+    .game-info { padding:17px; }
+    .game-info h3 { margin:0 0 7px; font-size:1.08rem; }
+    .game-info p { min-height:42px; margin:0 0 15px; color:var(--muted); font-size:.9rem; line-height:1.5; }
+    .play-link { display:inline-flex; align-items:center; gap:7px; color:var(--cyan); font-size:.9rem; font-weight:750; text-decoration:none; }
+    .play-link:hover { text-decoration:underline; }
+    .toolbar { display:flex; gap:10px; align-items:center; }
+    .search { width:min(230px,40vw); padding:10px 13px; color:var(--text); border:1px solid var(--line); border-radius:10px; outline:none; background:var(--panel); }
+    .search:focus { border-color:var(--cyan); }
+    .help { margin-top:25px; padding:18px 20px; border:1px solid var(--line); border-radius:15px; background:rgba(18,26,48,.58); }
+    .help strong { display:block; margin-bottom:5px; font-size:.92rem; }
+    .help p { margin:0; color:var(--muted); font-size:.88rem; line-height:1.6; }
+    footer { display:flex; justify-content:space-between; gap:16px; padding:20px 0 28px; border-top:1px solid var(--line); color:var(--muted); font-size:.82rem; }
+    .hidden { display:none !important; }
+    @media (max-width:600px) {
+      .shell { width:min(100% - 28px,1120px); }
+      header { padding:18px 0; }
+      .header-note { display:none; }
+      main { padding:48px 0 55px; }
+      .library-head { align-items:start; flex-direction:column; margin-top:44px; }
+      .toolbar { width:100%; }
+      .search { width:100%; }
+      .empty-state { padding:48px 18px; }
+      footer { flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="./" aria-label="The Game Zone home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7.2 8.1h9.6a3.7 3.7 0 0 1 3.6 4.5l-.7 3.1a2.4 2.4 0 0 1-4 1.3l-2-1.8h-3.4l-2 1.8a2.4 2.4 0 0 1-4-1.3l-.7-3.1a3.7 3.7 0 0 1 3.6-4.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.7v3.2m-1.6-1.6h3.2m6.1-.8h.01m2 1.6h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        The Game Zone
+      </a>
+      <div class="header-note">Your personal browser-game arcade</div>
+    </header>
+
+    <main>
+      <div class="eyebrow"><span class="eyebrow-dot"></span> Press start</div>
+      <h1>Welcome to <span>The Game Zone.</span></h1>
+      <p class="intro">A place for games built to play right in your browser. The library starts empty, and every game we add will have its own spot here.</p>
+
+      <section aria-labelledby="library-title">
+        <div class="library-head">
+          <div>
+            <h2 id="library-title">Game Library</h2>
+            <div class="count" id="game-count">0 games</div>
+          </div>
+          <div class="toolbar">
+            <input class="search hidden" id="game-search" type="search" placeholder="Search games…" aria-label="Search games">
+          </div>
+        </div>
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8 9v6m-3-3h6m4-1h.01M17 13h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Your library is ready</h3>
+          <p>There aren't any games here yet. Once we add the first browser game, it will appear in this space.</p>
+        </div>
+        <div class="game-grid hidden" id="game-grid"></div>
+        <div class="help">
+          <strong>How games will be added</strong>
+          <p>Each game will live in its own file in the <code>games</code> folder. The library will read the game list from a catalog, so we can add or replace games without rebuilding the whole website.</p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>© <span id="year"></span> The Game Zone</span>
+      <span>Made for the fun of playing.</span>
+    </footer>
+  </div>
+  <script>
+    const grid = document.getElementById('game-grid');
+    const empty = document.getElementById('empty-state');
+    const count = document.getElementById('game-count');
+    const search = document.getElementById('game-search');
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function renderGames(games) {
+      const query = search.value.trim().toLowerCase();
+      const filtered = games.filter(game =>
+        [game.title, game.description, game.category].join(' ').toLowerCase().includes(query)
+      );
+      count.textContent = games.length + (games.length === 1 ? ' game' : ' games');
+      empty.classList.toggle('hidden', games.length > 0);
+      grid.classList.toggle('hidden', filtered.length === 0 || games.length === 0);
+      search.classList.toggle('hidden', games.length < 2);
+      grid.innerHTML = filtered.map(game => {
+        const href = String(game.path || '').replace(/^\/+/, '');
+        return '<article class="game-card"><div class="game-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7.2 8.1h9.6a3.7 3.7 0 0 1 3.6 4.5l-.7 3.1a2.4 2.4 0 0 1-4 1.3l-2-1.8h-3.4l-2 1.8a2.4 2.4 0 0 1-4-1.3l-.7-3.1a3.7 3.7 0 0 1 3.6-4.5Z" stroke="currentColor" stroke-width="1.5"/></svg></div><div class="game-info"><h3></h3><p></p><a class="play-link" href="' + href + '">Play game <span aria-hidden="true">→</span></a></div></article>';
+      }).join('');
+      [...grid.querySelectorAll('.game-card')].forEach((card, i) => {
+        card.querySelector('h3').textContent = filtered[i].title;
+        card.querySelector('p').textContent = filtered[i].description || 'Open this browser game.';
+      });
+      if (games.length && !filtered.length) {
+        empty.classList.remove('hidden');
+        empty.querySelector('h3').textContent = 'No games found';
+        empty.querySelector('p').textContent = 'Try another search.';
+      } else if (!games.length) {
+        empty.querySelector('h3').textContent = 'Your library is ready';
+        empty.querySelector('p').textContent = "There aren't any games here yet. Once we add the first browser game, it will appear in this space.";
+      }
+    }
+
+    fetch('./games/catalog.json')
+      .then(response => {
+        if (!response.ok) throw new Error('Catalog unavailable');
+        return response.json();
+      })
+      .then(data => renderGames(Array.isArray(data.games) ? data.games : []))
+      .catch(() => renderGames([]));
+
+    search.addEventListener('input', () => {
+      fetch('./games/catalog.json').then(r => r.json()).then(data => renderGames(Array.isArray(data.games) ? data.games : []));
+    });
+  </script>
+</body>
+</html>
