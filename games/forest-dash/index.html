@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251e">
+<title>Forest Dash | The Game Zone</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1714;--panel:#14251e;--green:#8be28b;--mint:#c7f7bb;--muted:#a9c0ad}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#23452d 0%,#0b1714 65%);color:#f3fff2;font-family:system-ui,Arial,sans-serif;display:grid;place-items:center;padding:22px}
+main{width:min(900px,100%)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+a{color:var(--mint);text-decoration:none;font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.2rem);margin:0;letter-spacing:-.05em}
+.subtitle{color:var(--muted);margin:6px 0 18px}
+.panel{background:#102019;border:1px solid #9ee5a52b;border-radius:18px;padding:14px;box-shadow:0 18px 60px #0006}
+.hud{display:flex;justify-content:space-between;gap:12px;padding:3px 4px 12px;color:var(--mint);font-weight:800}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/7;border-radius:12px;background:#bce8a1;outline:none}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:11px;padding:12px 18px;background:var(--green);color:#102018;font:inherit;font-weight:850;cursor:pointer}
+button:hover{filter:brightness(1.06)}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
+.hint{color:var(--muted);font-size:.9rem;line-height:1.5}
+#jump{min-width:116px}
+@media(max-width:560px){body{padding:12px}.panel{padding:9px}.hud{font-size:.9rem}.hint{font-size:.8rem}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../../">← THE GAME ZONE</a><span>ARCADE GAME 01</span></header>
+<h1>🌲 Forest Dash</h1>
+<p class="subtitle">Run through the forest, jump over logs, and collect glowing fireflies.</p>
+<section class="panel" aria-label="Forest Dash game">
+<div class="hud"><span>Score: <b id="score">0</b></span><span>Coins: <b id="coins">0</b></span><span>Best: <b id="best">0</b></span></div>
+<canvas id="game" width="960" height="420" tabindex="0" aria-label="Game area. Press Space or Arrow Up to jump."></canvas>
+<div class="controls"><span class="hint" id="message">Press Start, then use Space / ↑ to jump.</span><div><button id="jump" type="button">JUMP ↑</button> <button id="start" type="button">START GAME</button></div></div>
+</section>
+<p class="hint">Tip: You can also tap the game or the Jump button on a touchscreen. Press Space or ↑ to jump over logs.</p>
+</main>
+<script>
+(() => {
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),bestEl=document.getElementById('best'),message=document.getElementById('message'),startBtn=document.getElementById('start');
+let state='ready',score=0,coins=0,best=Number(localStorage.getItem('forestDashBest')||0),speed=6,frame=0,obstacles=[],fireflies=[],clouds=[];
+const ground=340,player={x:125,y:ground-54,w:42,h:54,vy:0,onGround:true};
+bestEl.textContent=best;
+function reset(){score=0;coins=0;speed=6;frame=0;obstacles=[];fireflies=[];player.y=ground-player.h;player.vy=0;player.onGround=true;scoreEl.textContent='0';coinsEl.textContent='0';}
+function jump(){if(state==='ready'){begin();return}if(state!=='playing')return;if(player.onGround){player.vy=-15;player.onGround=false}}
+function begin(){reset();state='playing';startBtn.textContent='RESTART';message.textContent='Nice! Keep running and watch for logs.';canvas.focus()}
+function end(){state='over';best=Math.max(best,Math.floor(score));localStorage.setItem('forestDashBest',String(best));bestEl.textContent=best;message.textContent='Run over! You scored '+Math.floor(score)+'. Press Restart to try again.';startBtn.textContent='PLAY AGAIN'}
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function drawTree(x,y,s){ctx.fillStyle='#285b3b';ctx.beginPath();ctx.moveTo(x,y-s*1.8);ctx.lineTo(x-s*.65,y-s*.55);ctx.lineTo(x-s*.3,y-s*.55);ctx.lineTo(x-s*.85,y);ctx.lineTo(x+s*.85,y);ctx.lineTo(x+s*.3,y-s*.55);ctx.lineTo(x+s*.65,y-s*.55);ctx.closePath();ctx.fill();rect(x-4,y,8,25,'#76553b')}
+function draw(){
+const g=ctx.createLinearGradient(0,0,0,420);g.addColorStop(0,'#bce8a1');g.addColorStop(1,'#e2f4b7');ctx.fillStyle=g;ctx.fillRect(0,0,960,420);
+ctx.fillStyle='#f8ffd0';ctx.beginPath();ctx.arc(790,78,34,0,Math.PI*2);ctx.fill();
+for(let i=0;i<7;i++){let x=(i*180-(frame*.35)%1260+1260)%1260-100;drawTree(x,ground-28,48+(i%3)*8)}
+rect(0,ground,960,80,'#638d4d');rect(0,ground+9,960,5,'#a9c979');
+for(let x=-(frame*speed*.45%60);x<960;x+=60){rect(x,ground+35,26,4,'#466c3d')}
+for(const o of obstacles){rect(o.x,o.y,o.w,o.h,'#805b3b');rect(o.x+5,o.y+4,o.w-10,7,'#a77a4d');ctx.fillStyle='#4e3828';ctx.beginPath();ctx.arc(o.x+8,o.y+o.h/2,4,0,Math.PI*2);ctx.fill()}
+for(const c of fireflies){ctx.fillStyle='#fff58a';ctx.beginPath();ctx.arc(c.x,c.y,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fffbd0';ctx.beginPath();ctx.arc(c.x,c.y,3,0,Math.PI*2);ctx.fill()}
+const px=player.x,py=player.y;
+ctx.fillStyle='#315e43';ctx.beginPath();ctx.ellipse(px+21,py+player.h-3,22,7,0,0,Math.PI*2);ctx.fill();
+rect(px+9,py+15,26,31,'#d87945');rect(px+6,py+5,31,24,'#a95f39');
+ctx.fillStyle='#f0c69a';ctx.beginPath();ctx.arc(px+22,py+16,13,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#263c2c';ctx.beginPath();ctx.arc(px+17,py+14,2,0,Math.PI*2);ctx.arc(px+27,py+14,2,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#4d8d4c';ctx.beginPath();ctx.moveTo(px+7,py+9);ctx.lineTo(px+12,py-2);ctx.lineTo(px+18,py+7);ctx.lineTo(px+25,py-4);ctx.lineTo(px+32,py+8);ctx.closePath();ctx.fill();
+rect(px+8,py+43,10,11,'#493d32');rect(px+26,py+43,10,11,'#493d32');
+if(state==='ready'||state==='over'){ctx.fillStyle='#10251ee8';ctx.fillRect(0,0,960,420);ctx.textAlign='center';ctx.fillStyle='#f5ffe9';ctx.font='bold 42px system-ui';ctx.fillText(state==='ready'?'READY, RUNNER?':'NICE RUN!',480,185);ctx.font='20px system-ui';ctx.fillStyle='#c7f7bb';ctx.fillText(state==='ready'?'Press Start to begin':'Press Play Again for another run',480,225)}
+}
+function update(){
+if(state==='playing'){
+frame++;score+=.12*speed;speed=Math.min(11,6+score/180);
+if(frame%Math.max(48,Math.floor(94-speed*3))===0)obstacles.push({x:980,y:ground-29,w:38+Math.random()*17,h:29});
+if(frame%105===0)fireflies.push({x:980,y:ground-70-Math.random()*65});
+for(const o of obstacles)o.x-=speed;
+for(const c of fireflies)c.x-=speed;
+obstacles=obstacles.filter(o=>o.x+o.w>0);fireflies=fireflies.filter(c=>c.x>-20);
+player.vy+=.72;player.y+=player.vy;if(player.y>=ground-player.h){player.y=ground-player.h;player.vy=0;player.onGround=true}
+for(const o of obstacles){if(player.x+player.w-7>o.x&&player.x+7<o.x+o.w&&player.y+player.h-5>o.y){end();break}}
+for(let i=fireflies.length-1;i>=0;i--){const c=fireflies[i];if(Math.abs((player.x+player.w/2)-c.x)<27&&Math.abs((player.y+player.h/2)-c.y)<35){fireflies.splice(i,1);coins++;coinsEl.textContent=coins}}
+scoreEl.textContent=Math.floor(score);
+}
+draw();requestAnimationFrame(update)
+}
+startBtn.addEventListener('click',begin);
+document.getElementById('jump').addEventListener('click',jump);
+canvas.addEventListener('pointerdown',jump);
+window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();jump()}});
+update();
+})();
+</script>
+</body>
+</html>
