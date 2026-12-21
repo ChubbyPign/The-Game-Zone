@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glow Maze | The Game Zone</title>
+<style>
+:root{color-scheme:dark;--bg:#080f20;--panel:#111d35;--wall:#2454a6;--wall2:#367de0;--dot:#ffe9a6;--cyan:#63e8ff;--pink:#ff78b7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#182b4c,#080f20 65%);color:#f4f7ff;font-family:system-ui,Arial,sans-serif;display:flex;justify-content:center;padding:22px 12px}
+main{width:min(760px,100%);text-align:center}.back{display:inline-block;color:#8feaff;text-decoration:none;margin-bottom:14px}.back:hover{text-decoration:underline}
+h1{margin:2px 0;font-size:clamp(2rem,6vw,3.1rem);letter-spacing:2px}.sub{color:#b8c7e2;margin:4px 0 18px}
+.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--panel);padding:12px 16px;border-radius:14px;margin:0 auto 12px;max-width:600px;font-weight:700}.hud span{color:var(--cyan)}
+#board{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));width:min(600px,96vw);aspect-ratio:19/15;margin:auto;background:#050a16;border:3px solid #315d9c;border-radius:10px;overflow:hidden;box-shadow:0 0 28px #1b5ac455}
+.cell{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}.wall{background:linear-gradient(135deg,#2859a9,#142e62);box-shadow:inset 0 0 0 1px #5c9bff44;border-radius:3px}.dot:after{content:"";width:22%;height:22%;border-radius:50%;background:var(--dot);box-shadow:0 0 5px #ffe9a6}.power:after{width:48%;height:48%;background:var(--cyan);box-shadow:0 0 9px var(--cyan);animation:pulse .7s infinite alternate}@keyframes pulse{to{transform:scale(.65)}}
+.player:before{content:"";width:78%;height:78%;border-radius:50%;background:#ffd84d;box-shadow:0 0 12px #ffd84d;clip-path:polygon(50% 50%,100% 15%,100% 85%)}.enemy:before{content:"";width:78%;height:78%;border-radius:50% 50% 35% 35%;background:var(--pink);box-shadow:0 0 10px var(--pink)}.enemy:after{content:"••";position:absolute;color:#18213a;font-size:clamp(6px,1.5vw,12px);letter-spacing:1px;top:25%}.frightened:before{background:#42aaff;box-shadow:0 0 12px #42aaff}.frightened:after{color:white}
+.controls{display:flex;justify-content:center;gap:9px;margin:14px auto 8px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:10px 17px;background:#2464bb;color:white;font-weight:700;font-size:15px;cursor:pointer}button:hover{background:#347fe0}button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+#message{min-height:26px;color:#ffe9a6;font-weight:700;margin:8px}.help{font-size:13px;color:#b8c7e2;line-height:1.5}
+.pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px;justify-content:center;margin:10px auto}.pad button{padding:9px 0;font-size:18px}.empty{visibility:hidden}
+@media(min-width:650px){.pad{display:none}}
+</style>
+</head>
+<body><main>
+<a class="back" href="../../">← Back to The Game Zone</a>
+<h1>✨ GLOW MAZE</h1><p class="sub">Find every spark. Watch out for the maze guardians!</p>
+<div class="hud"><div>Score: <span id="score">0</span></div><div>Lives: <span id="lives">3</span></div><div>Sparks left: <span id="left">0</span></div></div>
+<div id="board" aria-label="Glow Maze game board"></div>
+<div id="message">Use the arrow keys or WASD to move.</div>
+<div class="controls"><button id="start">Start / Restart</button><button id="pause">Pause</button></div>
+<div class="pad" aria-label="Touch controls"><button class="empty"> </button><button data-dir="up">▲</button><button class="empty"> </button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
+<p class="help">Arrow keys or WASD to move. Collect all the golden sparks to win.<br>Blue energy orbs let you tag guardians for a few seconds. Avoid them when they're pink!</p>
+</main>
+<script>
+const raw=[
+"###################",
+"#........#........#",
+"#.###.##.#.##.###.#",
+"#.................#",
+"#.##.#.#####.#.##..#",
+"#....#...#...#.....#",
+"####.###.#.###.#####",
+"#......#.#.#.......#",
+"#.###..#...#..###..#",
+"#......#####.......#",
+"#.##...........##..#",
+"#....#.#####.#......#",
+"#.##.#...#...#.##...#",
+"#.................#",
+"###################"
+];
+const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const board=document.getElementById('board'),msg=document.getElementById('message');
+let map,player,enemies,dots,score,lives,power,active,paused,timer,turn=0;
+function key(x,y){return y+','+x}
+function wall(x,y){return !map[y]||map[y][x]==='#'}
+function makeMap(){map=raw.map(r=>r.split(''));dots=0;for(let y=0;y<15;y++)for(let x=0;x<19;x++)if(map[y][x]==='.')dots++;map[1][1]=' ';map[1][17]=' ';map[13][1]=' ';map[13][17]=' ';map[7][9]=' ';dots=map.flat().filter(c=>c==='.'||c==='o').length;[[1,1],[17,1],[1,13],[17,13],[9,7]].forEach(([x,y])=>{if(map[y][x]===' ')map[y][x]='o'});}
+function render(){board.innerHTML='';for(let y=0;y<15;y++)for(let x=0;x<19;x++){const c=document.createElement('div');c.className='cell';const v=map[y][x];if(v==='#')c.classList.add('wall');if(v==='.')c.classList.add('dot');if(v==='o')c.classList.add('power');if(player.x===x&&player.y===y)c.classList.add('player');const e=enemies.find(e=>e.x===x&&e.y===y);if(e)c.classList.add('enemy',power>0?'frightened':'');board.appendChild(c)}}
+function hud(){document.getElementById('score').textContent=score;document.getElementById('lives').textContent=lives;document.getElementById('left').textContent=dots}
+function reset(){clearInterval(timer);makeMap();player={x:9,y:13,dir:'left',next:'left'};enemies=[{x:9,y:7},{x:8,y:7},{x:10,y:7}];score=0;lives=3;power=0;turn=0;active=true;paused=false;msg.textContent='Collect every spark!';hud();render();timer=setInterval(step,145)}
+function pathChoice(enemy){const options=Object.keys(dirs).filter(d=>!wall(enemy.x+dirs[d][0],enemy.y+dirs[d][1]));if(!options.length)return;let best=options[0],bestVal=power>0?-1e9:1e9;for(const d of options){const [dx,dy]=dirs[d],dist=Math.abs(enemy.x+dx-player.x)+Math.abs(enemy.y+dy-player.y),val=dist+(d===enemy.reverse?1.2:0);if(power>0?val>bestVal:val<bestVal){bestVal=val;best=d}}enemy.reverse=({up:'down',down:'up',left:'right',right:'left'})[best];enemy.x+=dirs[best][0];enemy.y+=dirs[best][1]}
+function collide(){for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.x===player.x&&e.y===player.y){if(power>0){score+=150;e.x=9;e.y=7}else{lives--;player={x:9,y:13,dir:'left',next:'left'};if(lives<=0){finish(false);return}msg.textContent='A guardian caught you! Keep going.';enemies.forEach((e,j)=>{e.x=9+j-1;e.y=7})}}}hud()}
+function finish(win){active=false;clearInterval(timer);msg.textContent=win?'You cleared the Glow Maze! 🎉':'Game over! Press Start / Restart to try again.'}
+function step(){if(!active||paused)return;let d=player.next,[dx,dy]=dirs[d];if(!wall(player.x+dx,player.y+dy))player.dir=d;else [dx,dy]=dirs[player.dir];if(!wall(player.x+dx,player.y+dy)){player.x+=dx;player.y+=dy}
+let tile=map[player.y][player.x];if(tile==='.'||tile==='o'){score+=tile==='o'?50:10;if(tile==='o')power=48;map[player.y][player.x]=' ';dots--}
+power=Math.max(0,power-1);turn++;if(turn%2===0)enemies.forEach(pathChoice);collide();if(dots<=0){finish(true)}hud();render()}
+function setDir(d){if(dirs[d])player.next=d}
+document.addEventListener('keydown',e=>{const m={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};if(m[e.key]){e.preventDefault();setDir(m[e.key])}if(e.key===' '){e.preventDefault();paused=!paused;msg.textContent=paused?'Paused':'Keep collecting sparks!'}});
+document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('click',()=>setDir(b.dataset.dir))});
+document.getElementById('start').onclick=reset;document.getElementById('pause').onclick=()=>{if(!active)return;paused=!paused;msg.textContent=paused?'Paused':'Keep collecting sparks!'};
+reset();
+</script></body></html>
