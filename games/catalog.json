@@ -9,14 +9,6 @@
       "cover": "images/covers/forest-dash.svg"
     },
     {
-      "title": "Lost in the Woods",
-      "description": "Explore a forest maze, find three acorns, and unlock the gate.",
-      "category": "Adventure",
-      "icon": "🌳",
-      "path": "games/lost-in-the-woods/",
-      "cover": "images/covers/lost-in-the-woods.svg"
-    },
-    {
       "title": "Treasure Cave",
       "description": "Explore winding cave passages, collect four crystals, and find the exit.",
       "category": "Adventure",
@@ -39,14 +31,6 @@
       "icon": "🧠",
       "path": "games/memory-match/",
       "cover": "images/covers/memory-match.svg"
-    },
-    {
-      "title": "Glow Maze",
-      "description": "Race through a glowing maze, collect every spark, and outsmart the maze guardians.",
-      "category": "Arcade",
-      "icon": "✨",
-      "path": "games/glow-maze/",
-      "cover": "images/covers/glow-maze.svg"
     }
   ]
 }
